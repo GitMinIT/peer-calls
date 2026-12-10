@@ -79,11 +79,12 @@ describe('CallActions', () => {
       socket.emit('connect', undefined)
       await promise
       expect(store.getState().allActions.slice(1)).toEqual([{
-        type: constants.NOTIFY,
+        type: constants.DEBUG_LOG_ADD,
         payload: {
           id: jasmine.any(String),
           message: 'Connected to server socket',
           type: 'warning',
+          timestamp: jasmine.any(String),
         },
       }, {
         type: constants.SOCKET_CONNECTED,
@@ -97,20 +98,22 @@ describe('CallActions', () => {
       socket.emit('connect', undefined)
       socket.emit('disconnect', undefined)
       expect(store.getState().allActions.slice(1)).toEqual([{
-        type: constants.NOTIFY,
+        type: constants.DEBUG_LOG_ADD,
         payload: {
           id: jasmine.any(String),
           message: 'Connected to server socket',
           type: 'warning',
+          timestamp: jasmine.any(String),
         },
       }, {
         type: constants.SOCKET_CONNECTED,
       }, {
-        type: constants.NOTIFY,
+        type: constants.DEBUG_LOG_ADD,
         payload: {
           id: jasmine.any(String),
           message: 'Server socket disconnected',
           type: 'error',
+          timestamp: jasmine.any(String),
         },
       }, {
         type: constants.SOCKET_DISCONNECTED,
@@ -147,8 +150,9 @@ describe('CallActions', () => {
             id: jasmine.any(String),
             message: 'Connected to server socket',
             type: 'warning',
+            timestamp: jasmine.any(String),
           },
-          type: constants.NOTIFY,
+          type: constants.DEBUG_LOG_ADD,
         }, {
           type: constants.SOCKET_CONNECTED,
         }, {

@@ -49,7 +49,9 @@
         color: #fff
 
   .sidebar-menu
-    font-size: 18px
+    // Small enough for all panel tabs (Chat, Users, Settings, Debug) to fit
+    // without horizontal scrolling in the 320px sidebar.
+    font-size: 14px
     font-weight: 500
     color: #ccc
     text-overflow: ellipsis
@@ -61,13 +63,16 @@
     list-style-type: none
 
     overflow: hidden
-    overflow-x: auto
 
     li
       cursor: pointer
       position: relative
       white-space: nowrap
       flex-grow: 1
+      flex-shrink: 1
+      min-width: 0
+      overflow: hidden
+      text-overflow: ellipsis
       text-align: center
 
       svg
@@ -92,7 +97,7 @@
           right: 0
 
     li + li
-      padding-left: 0.5rem
+      padding-left: 0.25rem
 
 .sidebar-content
   display: flex

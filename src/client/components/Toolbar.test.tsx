@@ -10,6 +10,7 @@ import SimplePeer from 'simple-peer'
 import { getDesktopStream, MediaKind, DisplayMediaConstraints, toggleDevice } from '../actions/MediaActions'
 import { removeLocalStream, StreamTypeCamera, StreamTypeDesktop, AddLocalStreamPayload } from '../actions/StreamActions'
 import { DialState, DIAL_STATE_IN_CALL, MEDIA_ENUMERATE, MEDIA_STREAM, MEDIA_TRACK, MEDIA_TRACK_ENABLE, PEER_ADD } from '../constants'
+import { logError, LogEntry } from '../actions/DebugActions'
 import reducers from '../reducers'
 import { LocalStream } from '../reducers/streams'
 import { middlewares, Store } from '../store'
@@ -39,6 +40,9 @@ class ToolbarWrapper extends React.PureComponent<ToolbarProps, StreamState> {
       dialState={this.props.dialState}
       nickname={this.props.nickname}
       onToggleSidebar={this.props.onToggleSidebar}
+      onToggleDebug={this.props.onToggleDebug}
+      debugLog={this.props.debugLog}
+      debugActive={this.props.debugActive}
       onHangup={this.props.onHangup}
       onGetDesktopStream={this.props.onGetDesktopStream}
       onRemoveLocalStream={this.props.onRemoveLocalStream}
@@ -50,19 +54,24 @@ class ToolbarWrapper extends React.PureComponent<ToolbarProps, StreamState> {
 
 let node: Element
 let onToggleChat: jest.Mock<() => void>
+let onToggleDebug: jest.Mock<() => void>
 let onHangup: jest.Mock<() => void>
 let onGetDesktopStream: jest.MockedFunction<typeof getDesktopStream>
 let onRemoveLocalStream: jest.MockedFunction<typeof removeLocalStream>
 let desktopStream: LocalStream | undefined
+let debugLog: LogEntry[] = []
 let dialState: DialState
 const nickname = 'john'
-async function render (store: Store) {
+// Reused across renders so that component state (e.g. read counters)
+// persists when the same tree is re-rendered with new props.
+const containerDiv = document.createElement('div')
+async function render (store: Store, entries: LogEntry[] = debugLog) {
   dialState = DIAL_STATE_IN_CALL
   onToggleChat = jest.fn()
+  onToggleDebug = jest.fn()
   onHangup = jest.fn()
   onGetDesktopStream = jest.fn().mockImplementation(() => Promise.resolve())
   onRemoveLocalStream = jest.fn()
-  const div = document.createElement('div')
   await new Promise<ToolbarWrapper>(resolve => {
     ReactDOM.render(
       <Provider store={store}>
@@ -73,6 +82,9 @@ async function render (store: Store) {
           sidebarPanel={sidebarPanelChat}
           onHangup={onHangup}
           onToggleSidebar={onToggleChat}
+          onToggleDebug={onToggleDebug}
+          debugLog={entries}
+          debugActive={false}
           messagesCount={1}
           nickname={nickname}
           desktopStream={desktopStream}
@@ -80,10 +92,10 @@ async function render (store: Store) {
           onRemoveLocalStream={onRemoveLocalStream}
         />
       </Provider>,
-      div,
+      containerDiv,
     )
   })
-  node = div
+  node = containerDiv
 }
 
 describe('components/Toolbar', () => {
@@ -100,6 +112,31 @@ describe('components/Toolbar', () => {
       const button = node.querySelector('.toolbar-btn-chat')!
       TestUtils.Simulate.click(button)
       expect(onToggleChat.mock.calls.length).toBe(1)
+    })
+  })
+
+  describe('handleDebugClick', () => {
+    beforeEach(() => {
+      debugLog = []
+    })
+
+    it('toggles the debug log', () => {
+      expect(onToggleDebug.mock.calls.length).toBe(0)
+      const button = node.querySelector('.toolbar-btn-debug')!
+      expect(button).toBeTruthy()
+      TestUtils.Simulate.click(button)
+      expect(onToggleDebug.mock.calls.length).toBe(1)
+    })
+
+    it('shows a badge with unread count, clears it on click', async () => {
+      await render(store, [ logError('boom').payload ])
+      const button = node.querySelector('.toolbar-btn-debug')!
+      const badge = button.querySelector('.badge')!
+      expect(badge).toBeTruthy()
+      expect(badge.textContent).toBe('1')
+      TestUtils.Simulate.click(button)
+      expect(onToggleDebug.mock.calls.length).toBe(1)
+      expect(button.querySelector('.badge')).toBeNull()
     })
   })
 

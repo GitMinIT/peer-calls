@@ -1,11 +1,13 @@
 import classnames from 'classnames'
 import React from 'react'
 import { MdClose } from 'react-icons/md'
-import { Panel, sidebarPanelChat, sidebarPanelSettings, sidebarPanelUsers } from '../actions/SidebarActions'
+import { clear as clearDebugLog, LogEntry } from '../actions/DebugActions'
+import { Panel, sidebarPanelChat, sidebarPanelDebug, sidebarPanelSettings, sidebarPanelUsers } from '../actions/SidebarActions'
 import { MinimizeTogglePayload } from '../actions/StreamActions'
 import { Message } from '../reducers/messages'
 import { Nicknames } from '../reducers/nicknames'
 import Chat from './Chat'
+import DebugLog from './DebugLog'
 import Settings from './Settings'
 import Users from './Users'
 
@@ -21,6 +23,10 @@ export interface SidebarProps {
   nicknames: Nicknames
   sendFile: (file: File) => void
   sendText: (message: string) => void
+
+  // Debug log
+  debugLog: LogEntry[]
+  clearDebugLog: typeof clearDebugLog
 
   // Users
   play: () => void
@@ -61,6 +67,13 @@ export default class Sidebar extends React.PureComponent<SidebarProps> {
               onClick={this.props.onShow}
               panel={sidebarPanelSettings}
             />
+            <SidebarButton
+              activePanel={panel}
+              className='sidebar-menu-debug'
+              label='Debug'
+              onClick={this.props.onShow}
+              panel={sidebarPanelDebug}
+            />
           </ul>
         </div>
         <div className='sidebar-content'>
@@ -81,6 +94,12 @@ export default class Sidebar extends React.PureComponent<SidebarProps> {
           )}
           {panel === sidebarPanelSettings && (
             <Settings />
+          )}
+          {panel === sidebarPanelDebug && (
+            <DebugLog
+              entries={this.props.debugLog}
+              onClear={this.props.clearDebugLog}
+            />
           )}
         </div>
       </div>

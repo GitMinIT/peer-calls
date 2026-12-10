@@ -1,4 +1,5 @@
 import { combineReducers } from 'redux'
+import debugLog from './debugLog'
 import media from './media'
 import messages from './messages'
 import nicknames from './nicknames'
@@ -12,6 +13,7 @@ import windowStates from './windowStates'
 
 export default combineReducers({
   notifications,
+  debugLog,
   messages,
   media,
   nicknames,

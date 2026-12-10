@@ -1,19 +1,18 @@
 import * as constants from '../constants'
-import { error, Notification, NotificationActionType } from '../actions/NotifyActions'
-import { isRejectedAction } from '../async'
+import { Notification, NotificationActionType } from '../actions/NotifyActions'
 import { AnyAction } from 'redux'
 
 export type NotificationState = Record<string, Notification>
 
 const defaultState: NotificationState = {}
 
+// Only info notifications are shown in the top-right corner now. Warnings
+// and errors (including rejected async actions) go to the debug log instead,
+// see reducers/debugLog.ts.
 export default function notifications (
   state = defaultState,
   action: AnyAction,
 ) {
-  if (isRejectedAction(action)) {
-    action = error('' + action.payload)
-  }
   return handleNotifications(state, action)
 }
 

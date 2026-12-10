@@ -1,7 +1,8 @@
 import classnames from 'classnames'
 import React from 'react'
-import { MdCallEnd, MdContentCopy, MdFullscreen, MdFullscreenExit, MdLock, MdLockOpen, MdQuestionAnswer, MdScreenShare, MdShare, MdStopScreenShare, MdWarning } from 'react-icons/md'
+import { MdBugReport, MdCallEnd, MdContentCopy, MdFullscreen, MdFullscreenExit, MdLock, MdLockOpen, MdQuestionAnswer, MdScreenShare, MdShare, MdStopScreenShare, MdWarning } from 'react-icons/md'
 import screenfull from 'screenfull'
+import { LogEntry } from '../actions/DebugActions'
 import { getDesktopStream } from '../actions/MediaActions'
 import { Panel, sidebarPanelChat } from '../actions/SidebarActions'
 import { removeLocalStream } from '../actions/StreamActions'
@@ -22,6 +23,9 @@ export interface ToolbarProps {
   messagesCount: number
   desktopStream: LocalStream | undefined
   onToggleSidebar: () => void
+  onToggleDebug: () => void
+  debugLog: LogEntry[]
+  debugActive: boolean
   onGetDesktopStream: typeof getDesktopStream
   onRemoveLocalStream: typeof removeLocalStream
   onHangup: () => void
@@ -32,6 +36,7 @@ export interface ToolbarProps {
 export interface ToolbarState {
   hidden: boolean
   readMessages: number
+  readDebug: number
   camDisabled: boolean
   micMuted: boolean
   fullScreenEnabled: boolean
@@ -55,6 +60,7 @@ export default class Toolbar extends React.PureComponent<
     this.state = {
       hidden: false,
       readMessages: props.messagesCount,
+      readDebug: props.debugLog.length,
       camDisabled: false,
       micMuted: false,
       fullScreenEnabled: false,
@@ -148,10 +154,19 @@ export default class Toolbar extends React.PureComponent<
     })
     this.props.onToggleSidebar()
   }
+  handleToggleDebug = () => {
+    this.setState({
+      readDebug: this.props.debugLog.length,
+    })
+    this.props.onToggleDebug()
+  }
   render() {
     const { messagesCount } = this.props
     const unreadCount = messagesCount - this.state.readMessages
     const hasUnread = unreadCount > 0
+    const unreadDebug = Math.max(
+      0, this.props.debugLog.length - this.state.readDebug)
+    const hasUnreadDebug = unreadDebug > 0
     const isInCall = this.props.dialState === DIAL_STATE_IN_CALL
 
     const className = classnames('toolbar', {
@@ -174,6 +189,16 @@ export default class Toolbar extends React.PureComponent<
             icon={canShare(navigator) ? MdShare : MdContentCopy}
             onClick={this.copyInvitationURL}
             title={canShare(navigator) ? 'Share' : 'Copy Invitation URL'}
+          />
+          <ToolbarButton
+            badge={unreadDebug}
+            className='toolbar-btn-debug'
+            key='debug'
+            icon={MdBugReport}
+            blink={!this.props.debugActive && hasUnreadDebug}
+            onClick={this.handleToggleDebug}
+            on={this.props.debugActive}
+            title='Debug Log'
           />
           {isInCall && (
             <React.Fragment>

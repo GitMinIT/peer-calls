@@ -98,20 +98,21 @@ describe('messaging', () => {
         expect(asMock(peer2.send).mock.calls).toEqual(chunks.map(c => [c]))
       })
 
-      it('dispatches notification no encoder error', () => {
+      it('logs to the debug log on encoder error', () => {
         encoder.emit('error', {
           messageId: 1,
           senderId: 'test',
           type: 'error',
           error: new Error('test'),
         })
-        const { notifications } = store.getState()
-        const n = Object.keys(notifications).map(k => notifications[k])
-        expect(n).toEqual([{
+        const { debugLog, notifications } = store.getState()
+        expect(debugLog).toEqual([{
           id: jasmine.any(String),
           message: 'Error sending file: Error: test',
           type: 'error',
+          timestamp: jasmine.any(String),
         }])
+        expect(notifications).toEqual({})
       })
     })
   })

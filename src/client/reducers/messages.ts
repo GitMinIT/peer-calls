@@ -1,5 +1,6 @@
 import * as constants from '../constants'
 import { MessageAddAction, MessageSendAction } from '../actions/ChatActions'
+import { DebugLogAddAction } from '../actions/DebugActions'
 import { NotificationAddAction } from '../actions/NotifyActions'
 
 export interface Message {
@@ -22,7 +23,9 @@ const defaultState: MessagesState = {
   count: 0,
 }
 
-function convertNotificationToMessage(action: NotificationAddAction): Message {
+function convertToSystemMessage(
+  action: NotificationAddAction | DebugLogAddAction,
+): Message {
   return {
     peerId: '[PeerCalls]',
     message: action.payload.message,
@@ -69,15 +72,22 @@ function handleMessage(
   }
 }
 
+export type MessagesAction =
+  MessageAddAction |
+  MessageSendAction |
+  NotificationAddAction |
+  DebugLogAddAction
+
 export default function messages (
   state = defaultState,
-    action: MessageAddAction | MessageSendAction | NotificationAddAction,
+    action: MessagesAction,
 ): MessagesState {
   switch (action.type) {
     case constants.NOTIFY:
+    case constants.DEBUG_LOG_ADD:
       return {
         ...state,
-        list: [...state.list, convertNotificationToMessage(action)],
+        list: [...state.list, convertToSystemMessage(action)],
       }
     case constants.MESSAGE_ADD:
       return handleMessage(state, action)

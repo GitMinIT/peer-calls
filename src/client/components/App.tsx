@@ -2,9 +2,10 @@ import classnames from 'classnames'
 import forEach from 'lodash/forEach'
 import React from 'react'
 import { hangUp } from '../actions/CallActions'
+import { clear as clearDebugLog, LogEntry } from '../actions/DebugActions'
 import { getDesktopStream } from '../actions/MediaActions'
 import { dismissNotification, Notification } from '../actions/NotifyActions'
-import { Panel, sidebarPanelChat } from '../actions/SidebarActions'
+import { Panel, sidebarPanelChat, sidebarPanelDebug } from '../actions/SidebarActions'
 import { MaximizeParams, MinimizeTogglePayload, removeLocalStream, setStreamDimensions, StreamTypeDesktop } from '../actions/StreamActions'
 import * as constants from '../constants'
 import { Message } from '../reducers/messages'
@@ -45,6 +46,8 @@ export interface AppProps {
   sidebarToggle: () => void
   sidebarHide: () => void
   sidebarShow: (panel?: Panel) => void
+  debugLog: LogEntry[]
+  clearDebugLog: typeof clearDebugLog
 }
 
 export default class App extends React.PureComponent<AppProps> {
@@ -54,6 +57,9 @@ export default class App extends React.PureComponent<AppProps> {
   }
   sidebarShowChat = () => {
     this.props.sidebarShow(sidebarPanelChat)
+  }
+  sidebarShowDebug = () => {
+    this.props.sidebarShow(sidebarPanelDebug)
   }
   onHangup = () => {
     const { localStreams } = this.props.streams
@@ -92,6 +98,10 @@ export default class App extends React.PureComponent<AppProps> {
           messagesCount={messagesCount}
           nickname={nicknames[constants.ME]}
           onToggleSidebar={this.sidebarShowChat}
+          onToggleDebug={this.sidebarShowDebug}
+          debugLog={this.props.debugLog}
+          debugActive={this.props.sidebarVisible &&
+            this.props.sidebarPanel === sidebarPanelDebug}
           onHangup={this.onHangup}
           desktopStream={localStreams[StreamTypeDesktop]}
           onGetDesktopStream={this.props.getDesktopStream}
@@ -113,6 +123,8 @@ export default class App extends React.PureComponent<AppProps> {
           play={this.props.play}
           sendText={sendText}
           sendFile={sendFile}
+          debugLog={this.props.debugLog}
+          clearDebugLog={this.props.clearDebugLog}
         />
         <Media />
         {this.props.dialState !== constants.DIAL_STATE_HUNG_UP &&

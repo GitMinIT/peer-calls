@@ -1,6 +1,7 @@
 import { connect } from 'react-redux'
 import { hangUp, init } from '../actions/CallActions'
 import { sendFile, sendText } from '../actions/ChatActions'
+import { clear as clearDebugLog } from '../actions/DebugActions'
 import { getDesktopStream, play } from '../actions/MediaActions'
 import { dismissNotification } from '../actions/NotifyActions'
 import { sidebarHide, sidebarShow, sidebarToggle } from '../actions/SidebarActions'
@@ -21,6 +22,7 @@ function mapStateToProps (state: State) {
     settings: state.settings,
     sidebarVisible: state.sidebar.visible,
     sidebarPanel: state.sidebar.panel,
+    debugLog: state.debugLog,
   }
 }
 
@@ -39,6 +41,7 @@ const mapDispatchToProps = {
   sidebarHide,
   sidebarShow,
   setStreamDimensions,
+  clearDebugLog,
 }
 
 export default connect(mapStateToProps, mapDispatchToProps)(App)

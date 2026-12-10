@@ -24,6 +24,11 @@ export const NOTIFY = 'NOTIFY'
 export const NOTIFY_DISMISS = 'NOTIFY_DISMISS'
 export const NOTIFY_CLEAR = 'NOTIFY_CLEAR'
 
+// Technical log messages (warnings, errors) shown in the debug window
+// instead of the top-right notifications corner.
+export const DEBUG_LOG_ADD = 'DEBUG_LOG_ADD'
+export const DEBUG_LOG_CLEAR = 'DEBUG_LOG_CLEAR'
+
 export const MESSAGE_ADD = 'MESSAGE_ADD'
 export const MESSAGE_SEND = 'MESSAGE_SEND'
 

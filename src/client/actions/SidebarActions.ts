@@ -1,10 +1,11 @@
 import { SIDEBAR_HIDE, SIDEBAR_SHOW, SIDEBAR_TOGGLE } from '../constants'
 
-export type Panel = 'chat' | 'users' | 'settings'
+export type Panel = 'chat' | 'users' | 'settings' | 'debug'
 
 export const sidebarPanelChat: Panel = 'chat'
 export const sidebarPanelSettings: Panel = 'settings'
 export const sidebarPanelUsers: Panel = 'users'
+export const sidebarPanelDebug: Panel = 'debug'
 
 export interface SidebarToggleAction {
   type: 'SIDEBAR_TOGGLE'
