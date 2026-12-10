@@ -95,9 +95,16 @@ export const config: ClientConfig = {
 
 export class AudioContext {
   audioWorklet: AudioWorklet
+  currentTime = 0
+  destination = {}
+  state = 'running'
 
   createMediaStreamSource: (
     stream: MediaStream) => MediaStreamTrackAudioSourceNode
+  createGain: () => GainNode
+  createOscillator: () => OscillatorNode
+  resume: () => Promise<void>
+  close: () => Promise<void>
 
   constructor() {
     this.audioWorklet = {
@@ -110,6 +117,30 @@ export class AudioContext {
         disconnect: jest.fn(),
       }
     })
+
+    this.createGain = jest.fn().mockImplementation(() => ({
+      gain: {
+        setValueAtTime: jest.fn(),
+        linearRampToValueAtTime: jest.fn(),
+        exponentialRampToValueAtTime: jest.fn(),
+      },
+      connect: jest.fn(),
+      disconnect: jest.fn(),
+    })) as any
+
+    this.createOscillator = jest.fn().mockImplementation(() => ({
+      type: '',
+      frequency: {
+        setValueAtTime: jest.fn(),
+        linearRampToValueAtTime: jest.fn(),
+      },
+      connect: jest.fn(),
+      start: jest.fn(),
+      stop: jest.fn(),
+    })) as any
+
+    this.resume = jest.fn().mockResolvedValue(undefined)
+    this.close = jest.fn().mockResolvedValue(undefined)
   }
 }
 

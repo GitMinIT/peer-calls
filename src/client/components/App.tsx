@@ -116,6 +116,7 @@ export default class App extends React.PureComponent<AppProps> {
           onShow={this.props.sidebarShow}
           panel={this.props.sidebarPanel}
           visible={this.props.sidebarVisible}
+          inCall={this.props.dialState === constants.DIAL_STATE_IN_CALL}
           messages={messages}
           nicknames={nicknames}
           onMinimizeToggle={minimizeToggle}

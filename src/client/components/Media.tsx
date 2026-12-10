@@ -12,6 +12,7 @@ import { LocalStream } from '../reducers/streams'
 import { State } from '../store'
 import { config, MediaStream } from '../window'
 import { Alert, Alerts } from './Alerts'
+import DeviceTest from './DeviceTest'
 import { Message } from './Message'
 import { Unsupported } from './Unsupported'
 import VideoSrc from './VideoSrc'
@@ -38,6 +39,7 @@ export type MediaProps = MediaState & {
 export interface MediaComponentState {
   nickname: string
   error?: boolean
+  testVisible: boolean
 }
 
 function mapStateToProps(state: State) {
@@ -75,7 +77,12 @@ extends React.PureComponent<MediaProps, MediaComponentState> {
     super(props)
     this.state = {
       nickname: props.nickname || '',
+      testVisible: false,
     }
+  }
+
+  toggleDeviceTest = () => {
+    this.setState({ testVisible: !this.state.testVisible })
   }
 
   async componentDidMount() {
@@ -182,6 +189,24 @@ extends React.PureComponent<MediaProps, MediaComponentState> {
           <div className='video-footer'>
             {stream && <VUMeter streamId={stream && stream.streamId} />}
           </div>
+        </div>
+        <div className='form-item'>
+          <button
+            className='button-test-devices'
+            onClick={this.toggleDeviceTest}
+            type='button'
+          >
+            {this.state.testVisible
+              ? 'Hide device test'
+              : 'Test your devices before joining'}
+          </button>
+          {this.state.testVisible && (
+            <DeviceTest
+              stream={stream}
+              logError={this.props.logError}
+              logInfo={this.props.logInfo}
+            />
+          )}
         </div>
         <div className='form-item'>
           <label className={classnames({ 'label-error': !nickname })}>

@@ -81,3 +81,95 @@
     border-radius: 0.5rem
     color: white
     text-shadow: 0 0 2px black
+
+  .button-test-devices
+    background: none
+    border: none
+    border-bottom: 1px solid currentColor
+    border-radius: 0
+    color: inherit
+    cursor: pointer
+    font-size: 0.9rem
+    margin-bottom: 0.5rem
+    padding: 0.25rem 0
+    text-shadow: none
+
+    &:hover
+      opacity: 0.8
+
+  .device-test
+    border: 1px solid rgba(127, 127, 127, 0.35)
+    border-radius: 8px
+    font-size: 0.9rem
+    margin-bottom: 1rem
+    padding: 0.75rem 1rem
+    text-align: left
+
+    .device-test-row
+      align-items: center
+      display: flex
+      flex-wrap: wrap
+      gap: 0.5rem
+      margin-bottom: 0.5rem
+
+    .device-test-icon
+      font-size: 1.2rem
+
+    .device-test-status
+      &.ok
+        color: $color-info
+
+      &.error
+        color: $color-error
+
+    .device-test-check
+      color: $color-info
+
+    .device-test-meter
+      background: rgba(127, 127, 127, 0.3)
+      border-radius: 4px
+      height: 8px
+      margin: 0 0 0.5rem 1.7rem
+      position: relative
+
+      .device-test-meter-fill
+        background: $color-info
+        border-radius: 4px
+        height: 100%
+        transition: width 100ms linear
+
+      .device-test-ok
+        color: $color-info
+        font-size: 0.65rem
+        position: absolute
+        right: 4px
+        top: -2px
+
+    .device-test-heard
+      font-size: 0.8rem
+      opacity: 0.9
+
+    button.device-test-button
+      font-size: 0.85rem
+      margin-bottom: 0
+      padding: 0.35rem 0.75rem
+
+    .device-test-error
+      color: $color-error
+      font-size: 0.8rem
+      margin-bottom: 0.5rem
+
+    .device-test-screen
+      margin-top: 0.25rem
+
+      video
+        background-color: rgba(black, 0.3)
+        border-radius: 4px
+        display: block
+        max-height: 120px
+
+      span
+        display: block
+        font-size: 0.75rem
+        margin-top: 0.25rem
+        opacity: 0.7

@@ -69,6 +69,22 @@ describe('App', () => {
     })
   })
 
+  describe('pre-login sidebar', () => {
+    it('only offers the debug tab before joining a call', async () => {
+      await render()
+      // not in a call: no chat button in the toolbar
+      expect(node.querySelector('.toolbar-btn-chat')).toBeNull()
+
+      TestUtils.Simulate.click(node.querySelector('.toolbar-btn-debug')!)
+
+      const items = node.querySelectorAll('.sidebar-menu li')
+      expect(items.length).toBe(1)
+      expect(items[0].textContent).toBe('Debug')
+      expect(node.querySelector('.sidebar .debug-log')).toBeTruthy()
+      expect(node.querySelector('.sidebar .chat')).toBeNull()
+    })
+  })
+
   describe('chat toggle', () => {
     it('toggles chat state', async () => {
       state.media!.dialState = constants.DIAL_STATE_IN_CALL

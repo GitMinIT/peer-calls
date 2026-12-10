@@ -17,6 +17,8 @@ export interface SidebarProps {
   onShow: (panel: Panel) => void
   visible: boolean
   panel: Panel
+  // Chat/Users/Settings only work once a call is joined
+  inCall: boolean
 
   // Chat
   messages: Message[]
@@ -36,7 +38,7 @@ export interface SidebarProps {
 export default class Sidebar extends React.PureComponent<SidebarProps> {
   render () {
     const { messages, nicknames, sendFile, sendText, panel } = this.props
-    const { onMinimizeToggle } = this.props
+    const { onMinimizeToggle, inCall } = this.props
     return (
       <div className={classnames('sidebar', {
         show: this.props.visible,
@@ -46,27 +48,31 @@ export default class Sidebar extends React.PureComponent<SidebarProps> {
             <MdClose />
           </div>
           <ul className='sidebar-menu'>
-            <SidebarButton
-              activePanel={panel}
-              className='sidebar-menu-chat'
-              label='Chat'
-              onClick={this.props.onShow}
-              panel={sidebarPanelChat}
-            />
-            <SidebarButton
-              activePanel={panel}
-              className='sidebar-menu-users'
-              label='Users'
-              onClick={this.props.onShow}
-              panel={sidebarPanelUsers}
-            />
-            <SidebarButton
-              activePanel={panel}
-              className='sidebar-menu-settings'
-              label='Settings'
-              onClick={this.props.onShow}
-              panel={sidebarPanelSettings}
-            />
+            {inCall && (
+              <React.Fragment>
+                <SidebarButton
+                  activePanel={panel}
+                  className='sidebar-menu-chat'
+                  label='Chat'
+                  onClick={this.props.onShow}
+                  panel={sidebarPanelChat}
+                />
+                <SidebarButton
+                  activePanel={panel}
+                  className='sidebar-menu-users'
+                  label='Users'
+                  onClick={this.props.onShow}
+                  panel={sidebarPanelUsers}
+                />
+                <SidebarButton
+                  activePanel={panel}
+                  className='sidebar-menu-settings'
+                  label='Settings'
+                  onClick={this.props.onShow}
+                  panel={sidebarPanelSettings}
+                />
+              </React.Fragment>
+            )}
             <SidebarButton
               activePanel={panel}
               className='sidebar-menu-debug'
@@ -77,7 +83,7 @@ export default class Sidebar extends React.PureComponent<SidebarProps> {
           </ul>
         </div>
         <div className='sidebar-content'>
-          {panel === sidebarPanelChat && (
+          {inCall && panel === sidebarPanelChat && (
             <Chat
               nicknames={nicknames}
               messages={messages}
@@ -86,16 +92,16 @@ export default class Sidebar extends React.PureComponent<SidebarProps> {
               visible={this.props.visible}
             />
           )}
-          {panel === sidebarPanelUsers && (
+          {inCall && panel === sidebarPanelUsers && (
             <Users
               onMinimizeToggle={onMinimizeToggle}
               play={this.props.play}
             />
           )}
-          {panel === sidebarPanelSettings && (
+          {inCall && panel === sidebarPanelSettings && (
             <Settings />
           )}
-          {panel === sidebarPanelDebug && (
+          {(!inCall || panel === sidebarPanelDebug) && (
             <DebugLog
               entries={this.props.debugLog}
               onClear={this.props.clearDebugLog}
