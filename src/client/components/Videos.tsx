@@ -1,4 +1,3 @@
-import classNames from 'classnames'
 import map from 'lodash/map'
 import React from 'react'
 import { connect } from 'react-redux'
@@ -12,7 +11,10 @@ import { ReceiversState } from '../reducers/receivers'
 import { createReceiverStatsKey, ReceiverStatsParams } from '../reducers/receivers'
 import { getStreamsByState, StreamProps } from '../selectors'
 import { State } from '../store'
+import { config } from '../window'
 import Video from './Video'
+
+const { callId, baseUrl } = config
 
 export interface VideosProps {
   maximized: StreamProps[]
@@ -21,7 +23,6 @@ export interface VideosProps {
   onMaximize: (payload: MaximizeParams) => void
   onMinimizeToggle: (payload: MinimizeTogglePayload) => void
   onDimensions: (payload: StreamDimensionsPayload) => void
-  showMinimizedToolbar: boolean
   gridKind: GridKind
   defaultAspectRatio: number
   debug: boolean
@@ -32,29 +33,24 @@ export interface VideosProps {
 
 export interface VideosState {
   videoSize: Dim
-  toolbarVideoStyle: React.CSSProperties
 }
 
 export class Videos extends React.PureComponent<VideosProps, VideosState> {
   private gridRef = React.createRef<HTMLDivElement>()
-  private toolbarRef = React.createRef<HTMLDivElement>()
   private frame: Frame
   private videoStyle?: React.CSSProperties
   private gridObserver: ResizeObserver
-  private toolbarObserver: ResizeObserver
 
   constructor(props: VideosProps) {
     super(props)
 
     this.state = {
       videoSize: {x: 0, y: 0},
-      toolbarVideoStyle: {},
     }
 
     this.frame = new Frame(this.props.defaultAspectRatio)
 
     this.gridObserver = new ResizeObserver(this.handleResize)
-    this.toolbarObserver = new ResizeObserver(this.handleToolbarResize)
   }
   getAspectRatio = (): number => {
     const { defaultAspectRatio, gridKind, maximized } = this.props
@@ -72,26 +68,11 @@ export class Videos extends React.PureComponent<VideosProps, VideosState> {
   }
   componentDidMount = () => {
     this.handleResize()
-    this.handleToolbarResize()
 
     this.gridObserver.observe(this.gridRef.current!)
-    this.toolbarObserver.observe(this.toolbarRef.current!)
   }
   componentWillUnmount = () => {
     this.gridObserver.disconnect()
-    this.toolbarObserver.disconnect()
-  }
-  handleToolbarResize = () => {
-    const size = getSize(this.toolbarRef)
-
-    const aspectRatio = this.props.defaultAspectRatio
-
-    this.setState({
-      toolbarVideoStyle: {
-        width: Math.round(size.y * aspectRatio * 100) / 100,
-        height: size.y,
-      },
-    })
   }
   handleResize = () => {
     const size = getSize(this.gridRef)
@@ -180,45 +161,17 @@ export class Videos extends React.PureComponent<VideosProps, VideosState> {
   }
   render() {
     const {
-      minimized,
       maximized,
-      showMinimizedToolbar,
     } = this.props
 
     const windows = maximized
 
     this.maybeUpdateSizeStyle()
 
-    const toolbarClassName = classNames('videos videos-toolbar', {
-      'hidden': !showMinimizedToolbar || minimized.length === 0,
-    })
-
     const isAspectRatio = this.videoStyle !== undefined
 
-    const videosToolbar = (
-      <div
-        className={toolbarClassName}
-        key="videos-toolbar"
-        ref={this.toolbarRef}
-      >
-        {minimized.map(props => (
-          <Video
-            {...props}
-            key={props.key}
-            onDimensions={this.props.onDimensions}
-            onMaximize={this.props.onMaximize}
-            onMinimizeToggle={this.props.onMinimizeToggle}
-            play={this.props.play}
-            style={this.state.toolbarVideoStyle}
-            forceContain={isAspectRatio}
-            getReceiverStats={this.getReceiverStats}
-            getSenderStats={this.getSenderStats}
-            showStats={this.props.showAllStats}
-          />
-        ))}
-      </div>
-    )
-
+    // Minimized windows are not rendered at all; they can be shown again
+    // via the Users panel. Users without any stream don't get a tile.
     const maximizedVideos = windows.map(props => (
       <Video
         {...props}
@@ -235,6 +188,24 @@ export class Videos extends React.PureComponent<VideosProps, VideosState> {
       />
     ))
 
+    const emptyPlaceholder = (
+      <div className='videos-empty' key='videos-empty'>
+        <img
+          className='videos-empty-logo'
+          src={baseUrl + '/res/peer-calls.svg'}
+          alt='Peer Calls'
+        />
+        <div className='videos-empty-room'>{callId}</div>
+        <div className='videos-empty-message'>
+          No one is sharing right now
+        </div>
+      </div>
+    )
+
+    const gridContent = maximizedVideos.length
+      ? maximizedVideos
+      : emptyPlaceholder
+
     const videosGrid = isAspectRatio
     ? (
       <div
@@ -243,7 +214,7 @@ export class Videos extends React.PureComponent<VideosProps, VideosState> {
         ref={this.gridRef}
       >
         <div className='videos-grid-aspect-ratio-container'>
-          {maximizedVideos}
+          {gridContent}
         </div>
       </div>
     )
@@ -253,11 +224,11 @@ export class Videos extends React.PureComponent<VideosProps, VideosState> {
         key='videos-grid'
         ref={this.gridRef}
       >
-        {maximizedVideos}
+        {gridContent}
       </div>
     )
 
-    return [videosToolbar, videosGrid]
+    return videosGrid
   }
 }
 

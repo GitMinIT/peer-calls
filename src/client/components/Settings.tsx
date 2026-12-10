@@ -1,13 +1,12 @@
 import uniqueId from 'lodash/uniqueId'
 import React from 'react'
 import { connect } from 'react-redux'
-import { showMinimizedToolbarToggle, setGridKind, showAllStatsToggle } from '../actions/SettingsActions'
+import { setGridKind, showAllStatsToggle } from '../actions/SettingsActions'
 import { SETTINGS_GRID_ASPECT, SETTINGS_GRID_AUTO, SETTINGS_GRID_LEGACY } from '../constants'
 import { SettingsState } from '../reducers/settings'
 import { State } from '../store'
 
 export interface SettingsProps extends SettingsState {
-  showMinimizedToolbarToggle: typeof showMinimizedToolbarToggle
   setGridKind: typeof setGridKind
   showAllStatsToggle: typeof showAllStatsToggle
 }
@@ -85,8 +84,6 @@ extends React.PureComponent<RadioProps<Value>> {
 class Settings extends React.PureComponent<SettingsProps> {
   render() {
     const {
-      showMinimizedToolbar,
-      showMinimizedToolbarToggle,
       gridKind,
       setGridKind,
       showAllStats,
@@ -96,14 +93,6 @@ class Settings extends React.PureComponent<SettingsProps> {
     return (
       <div className='settings'>
         <ul className='settings-list'>
-          <li>
-            <Checkbox
-              className='settings-show-minimized-toolbar-toggle'
-              checked={showMinimizedToolbar}
-              onChange={showMinimizedToolbarToggle}
-              label='Show Minimized Toolbar'
-            />
-          </li>
           <li>
             <h3 className='settings-title'>Video grid</h3>
             <Radio
@@ -167,7 +156,6 @@ class Settings extends React.PureComponent<SettingsProps> {
 }
 
 const bind = {
-  showMinimizedToolbarToggle,
   setGridKind,
   showAllStatsToggle,
 }

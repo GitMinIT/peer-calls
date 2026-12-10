@@ -101,24 +101,28 @@ video.mirrored
     -webkit-transform: rotateY(180deg)
     -moz-transform: rotateY(180deg)
 
-.videos-toolbar
-  height: 20%
-  max-height: 250px
+.videos-empty
   display: flex
-  flex-wrap: nowrap
+  flex-direction: column
+  align-items: center
   justify-content: center
-  overflow-x: auto
-  overflow-y: hidden
-  padding-bottom: 1px
+  flex: 1 1 100%
+  align-self: center
+  text-align: center
+  padding: 2rem
 
-  .video-container
-    flex-grow: 0
-    flex-shrink: 0
+  .videos-empty-logo
+    width: 160px
+    height: 160px
+    opacity: 0.4
+    margin-bottom: 1.5rem
 
-  &.hidden
-    display: none
+  .videos-empty-room
+    font-size: 1.4rem
+    font-weight: bold
+    color: $color-text
 
-  // .video-container
-  //   // flex: 0 0 $video-size
-  //   width: $video-size
-  //   height: $video-size
+  .videos-empty-message
+    margin-top: 0.5rem
+    font-size: 1rem
+    color: $color-fg

@@ -1,8 +1,4 @@
-import { SETTINGS_SHOW_MINIMIZED_TOOLBAR_TOGGLE, SETTINGS_GRID_SET, SETTINGS_GRID_AUTO, SETTINGS_GRID_LEGACY, SETTINGS_GRID_ASPECT, SETTINGS_SHOW_ALL_STATS_TOGGLE } from '../constants'
-
-export interface ShowMinimizedToolbarToggleAction {
-  type: 'SETTINGS_SHOW_MINIMIZED_TOOLBAR_TOGGLE'
-}
+import { SETTINGS_GRID_SET, SETTINGS_GRID_AUTO, SETTINGS_GRID_LEGACY, SETTINGS_GRID_ASPECT, SETTINGS_SHOW_ALL_STATS_TOGGLE } from '../constants'
 
 export interface UseFlexLayoutToggleAction {
   type: 'SETTINGS_GRID_SET'
@@ -13,13 +9,6 @@ export interface UseFlexLayoutToggleAction {
 
 export interface ShowAllStatsToggleAction {
   type: 'SETTINGS_SHOW_ALL_STATS_TOGGLE'
-}
-
-export function showMinimizedToolbarToggle(
-): ShowMinimizedToolbarToggleAction {
-  return {
-    type: SETTINGS_SHOW_MINIMIZED_TOOLBAR_TOGGLE,
-  }
 }
 
 export function showAllStatsToggle(
@@ -52,6 +41,5 @@ export function setGridKind(
 }
 
 export type SettingsAction =
-  ShowMinimizedToolbarToggleAction |
   UseFlexLayoutToggleAction |
   ShowAllStatsToggleAction

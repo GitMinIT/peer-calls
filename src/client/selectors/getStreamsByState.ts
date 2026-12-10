@@ -39,13 +39,19 @@ export const getStreamsByState = createSelector(
     const maximized: StreamProps[] = []
 
     function addStreamProps(props: StreamProps) {
+      all.push(props)
+
+      // Users without any stream don't occupy space in the video grid;
+      // they are only listed in the Users panel (`all`).
+      if (!props.stream) {
+        return
+      }
+
       if (props.windowState === 'minimized') {
         minimized.push(props)
       } else {
         maximized.push(props)
       }
-
-      all.push(props)
     }
 
     function isLocalStream(s: StreamWithURL): s is LocalStream {

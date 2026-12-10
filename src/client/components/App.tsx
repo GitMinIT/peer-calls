@@ -80,7 +80,6 @@ export default class App extends React.PureComponent<AppProps> {
       sendFile,
       sendText,
       setStreamDimensions,
-      settings,
     } = this.props
 
     const sidebarVisibleClassName = classnames({
@@ -133,7 +132,6 @@ export default class App extends React.PureComponent<AppProps> {
             onMinimizeToggle={minimizeToggle}
             onDimensions={setStreamDimensions}
             play={this.props.play}
-            showMinimizedToolbar={settings.showMinimizedToolbar}
           />
         }
       </div>

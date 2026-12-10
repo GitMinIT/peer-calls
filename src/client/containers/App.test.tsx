@@ -206,12 +206,12 @@ describe('App', () => {
         dispatchSpy.mockClear()
       })
 
-      it('minimizes the video on "Maximize" click', () => {
-        let maximized = node.querySelectorAll('.videos-grid video')
-        expect(maximized.length).toBe(2)
-
-        let minimized = node.querySelectorAll('.videos-toolbar video')
-        expect(minimized.length).toBe(0)
+      it('hides the video completely on minimize, restores via Users', () => {
+        // only the local camera has a stream in this state; the remote
+        // user has none, so only one tile occupies the grid
+        let gridVideos = node.querySelectorAll('.videos-grid video')
+        expect(gridVideos.length).toBe(1)
+        expect(node.querySelector('.videos-toolbar')).toBeNull()
 
         const item = node.querySelector('.dropdown .action-minimize')!
         expect(item).toBeTruthy()
@@ -225,42 +225,23 @@ describe('App', () => {
           },
         }]])
 
-        maximized = node.querySelectorAll('.videos-grid video')
-        expect(maximized.length).toBe(1)
+        // the minimized video is not visible anywhere (no toolbar strip);
+        // with no visible tiles left, the empty-grid placeholder shows
+        gridVideos = node.querySelectorAll('.videos-grid video')
+        expect(gridVideos.length).toBe(0)
+        expect(node.querySelector('.videos-toolbar')).toBeNull()
+        expect(node.querySelector('.videos-empty')).toBeTruthy()
 
-        minimized = node.querySelectorAll('.videos-toolbar video')
-        expect(minimized.length).toBe(1)
-
-        TestUtils.Simulate.click(node.querySelector('.sidebar-menu-settings')!)
-
-        // Test that the toolbar shows and hides on checkbox click
-        let checkbox = node.querySelector(
-          '.sidebar .settings .settings-show-minimized-toolbar-toggle')!
-        expect(checkbox).toBeTruthy()
-        TestUtils.Simulate.change(checkbox)
-
-        // TODO assert class name change instead since we just hide the toolbar
-        // now.
-        minimized = node.querySelectorAll('.videos-toolbar video')
-        expect(minimized.length).toBe(1)
-
-        TestUtils.Simulate.change(checkbox)
-
-        minimized = node.querySelectorAll('.videos-toolbar video')
-        expect(minimized.length).toBe(1)
-
-        // Test that the video can be unminimized
+        // the video can be shown again via the Users panel checkbox
         TestUtils.Simulate.click(node.querySelector('.sidebar-menu-users')!)
 
-        checkbox = node.querySelector('.sidebar .users li input')!
+        const checkbox = node.querySelector('.sidebar .users li input')!
         expect(checkbox).toBeTruthy()
         TestUtils.Simulate.change(checkbox)
 
-        maximized = node.querySelectorAll('.videos-grid video')
-        expect(maximized.length).toBe(2)
-
-        minimized = node.querySelectorAll('.videos-toolbar video')
-        expect(minimized.length).toBe(0)
+        gridVideos = node.querySelectorAll('.videos-grid video')
+        expect(gridVideos.length).toBe(1)
+        expect(node.querySelector('.videos-empty')).toBeNull()
       })
 
       it('toggles object-fit on "Toggle Fit" click', () => {
@@ -275,6 +256,34 @@ describe('App', () => {
       })
     })
 
+  })
+
+  describe('empty video grid', () => {
+    beforeEach(async () => {
+      state.media!.dialState = constants.DIAL_STATE_IN_CALL
+      await render()
+    })
+
+    it('shows logo, room name and message when nobody is sharing', () => {
+      const empty = node.querySelector('.videos-empty')!
+      expect(empty).toBeTruthy()
+      expect(node.querySelectorAll('.videos-grid .video-container').length)
+      .toBe(0)
+      expect(empty.querySelector('.videos-empty-room')!.textContent)
+      .toBe('call1234')
+      expect(empty.querySelector('.videos-empty-message')!.textContent)
+      .toBe('No one is sharing right now')
+      const logo = empty.querySelector('.videos-empty-logo')!
+      expect(logo.getAttribute('src')).toBe('/res/peer-calls.svg')
+    })
+
+    it('lists users without streams with a disabled checkbox', () => {
+      TestUtils.Simulate.click(node.querySelector('.sidebar-menu-users')!)
+      const input = node.querySelector('.sidebar .users li input') as
+        HTMLInputElement
+      expect(input).toBeTruthy()
+      expect(input.disabled).toBe(true)
+    })
   })
 
 })

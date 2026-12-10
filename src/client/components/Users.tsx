@@ -33,13 +33,19 @@ class User extends React.PureComponent<UserProps> {
     })
   }
   render() {
+    const hasStream = !!this.props.stream
+
     return (
       <li>
-        <label htmlFor={this.uniqueId}>
+        <label
+          htmlFor={this.uniqueId}
+          title={hasStream ? undefined : 'Not sharing anything'}
+        >
           <input
             id={this.uniqueId}
             type='checkbox'
-            checked={this.props.windowState !== 'minimized' }
+            checked={this.props.windowState !== 'minimized'}
+            disabled={!hasStream}
             onChange={this.handleChange}
           />
           {this.props.nickname}
